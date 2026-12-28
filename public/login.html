@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כניסה - אחים ורעים</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font-family:"Segoe UI",Arial,sans-serif;text-align:center}
+main{width:min(380px,90%);padding:36px 20px;border:2px solid #d4af37;border-radius:14px}h1{color:#d4af37;margin:0 0 8px}#btn{display:flex;justify-content:center;margin-top:28px}#msg{color:#ff7b7b}</style></head>
+<body><main><h1>אחים ורעים</h1><p>כניסה לחברי הקבוצה</p><div id="btn"></div><p id="msg" role="status"></p></main>
+<script src="https://accounts.google.com/gsi/client"></script>
+<script>
+const msg=document.getElementById('msg');
+async function done(r){const x=await fetch('/api/login',{method:'POST',body:JSON.stringify({credential:r.credential})});
+if(x.ok){const n=new URLSearchParams(location.search).get('next')||'/';location.href=/^\/(?!\/)[\w-]*$/.test(n)?n:'/'}else msg.textContent=(await x.json()).error}
+fetch('/api/config').then(r=>r.json()).then(c=>{google.accounts.id.initialize({client_id:c.clientId,callback:done});
+google.accounts.id.renderButton(document.getElementById('btn'),{theme:'filled_black',size:'large',text:'signin_with',locale:'he'})}).catch(()=>msg.textContent='כפתור Google לא נטען');
+</script></body></html>
