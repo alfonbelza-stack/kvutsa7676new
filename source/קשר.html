@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מערכת קשר</title>
+<style>
+:root{
+  --bg:#06191c; --side:#082a2e; --panel:#0c3a3f; --field:#062126;
+  --line:#1b5a60; --teal:#2dd4bf; --teal-d:#14a89a; --gold:#d4af37; --gold-l:#f0d479;
+  --text:#e9f6f5; --muted:#8fb5b3;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+
+/* ---------- תפריט צד קבוע (ימין) ---------- */
+#side{position:fixed;top:0;right:0;bottom:0;width:260px;background:linear-gradient(180deg,#0a343a,var(--side));
+  border-left:2px solid var(--gold);overflow-y:auto;z-index:10;padding-bottom:20px}
+#side .brand{padding:22px 18px 16px;border-bottom:1px solid var(--line)}
+#side .brand h1{margin:0;color:var(--gold);font-size:22px}
+#side .brand span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.cat{padding:16px 18px 6px;color:var(--teal);font-size:12px;font-weight:bold;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.cat::after{content:"";flex:1;height:1px;background:var(--line)}
+.nb{display:flex;align-items:center;gap:10px;width:calc(100% - 20px);margin:2px 10px;padding:11px 12px;background:transparent;color:var(--text);
+  border:0;border-radius:8px;cursor:pointer;font-size:14px;text-align:right;border-right:3px solid transparent}
+.nb:hover{background:rgba(45,212,191,.1)}
+.nb.active{background:rgba(212,175,55,.15);color:var(--gold-l);font-weight:bold;border-right-color:var(--gold)}
+.nb .ic{width:22px;text-align:center}
+
+
+.sum-bar{display:flex;align-items:flex-end;gap:12px;direction:rtl;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.sum-filters{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sum-filters .field{width:auto;min-width:0}
+.sum-bar .refresh{margin-right:auto}
+.sum-filters label{font-size:12px;margin-bottom:3px}
+.sum-filters input{padding:7px;font-size:13px}
+.refresh{width:34px;height:34px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#111;font-size:19px;line-height:1;cursor:pointer;flex:none}
+.refresh.spin{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.srow{display:flex;gap:14px;margin-top:16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.srow .card{flex:1 1 0;min-width:150px}
+.card.big{padding:26px 14px}
+.card.big b{font-size:34px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:820px){ .grid.three{grid-template-columns:1fr} }
+
+/* ---------- אזור תוכן (שמאל, מיד אחרי התפריט) ---------- */
+main{margin-right:260px;padding:24px;min-height:100vh}
+.panel{display:none;background:var(--panel);padding:24px;border-radius:14px;border:1px solid var(--line);border-top:3px solid var(--gold)}
+.panel.active{display:block}
+h2,h3{color:var(--gold);text-align:center}
+h2{margin:0 0 16px;font-size:24px}
+h3{margin:30px 0 10px;font-size:18px}
+.sec-title{grid-column:1/-1;color:var(--gold);font-size:16px;font-weight:bold;margin-top:14px;padding-bottom:6px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:8px}
+.sec-title::before{content:"";width:8px;height:8px;background:var(--teal);border-radius:50%}
+.sec-title:first-child{margin-top:0}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid .wide{grid-column:1/-1}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:#fff;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 2px rgba(45,212,191,.2)}
+input[readonly]{background:#0a2d32;color:var(--gold-l);border-style:dashed;cursor:default}
+
+.action{border:0;border-radius:8px;padding:11px 24px;background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#111;font-weight:bold;cursor:pointer;margin:14px 0 0 8px;font-size:14px}
+.action.secondary{background:#14555b;color:#fff}
+.action.danger{background:#a83232;color:#fff}
+.action.small{padding:6px 10px;margin:2px;font-size:12px}
+.action:disabled{opacity:.5;cursor:wait}
+.result{margin-top:16px;padding:14px;border-radius:8px;background:var(--field);overflow:auto;border:1px solid var(--line)}
+.ok{color:#5be08a;font-weight:bold;margin-bottom:6px}
+.bad{color:#ff7b7b;font-weight:bold;margin-bottom:6px}
+.muted{color:var(--muted)}
+.warn{background:#3a3412;border:1px solid var(--gold);border-radius:8px;padding:10px;margin-bottom:14px;font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{color:var(--gold);white-space:nowrap}
+.tablewrap{overflow:auto;max-height:560px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+.card b{display:block;font-size:22px;color:var(--teal);margin-top:6px}
+details{margin-top:10px}
+pre{white-space:pre-wrap;direction:ltr;text-align:left;font-size:12px;color:#9fe8df}
+canvas{width:100%;height:180px;background:#fff;border-radius:8px;touch-action:none}
+.box{background:var(--field);border:1px solid var(--gold);border-radius:10px;padding:16px;margin-top:16px}
+.linkbox{direction:ltr;word-break:break-all;background:#04141700;border:1px solid var(--line);padding:10px;border-radius:6px;margin-top:8px}
+a{color:var(--gold-l)}
+
+@media (max-width:820px){
+  #side{position:static;width:100%;border-left:0;border-bottom:2px solid var(--gold)}
+  main{margin-right:0;padding:12px}
+  .grid.two{grid-template-columns:1fr}
+}
+.field.req > label::after{content:" *";color:#ff7b7b;font-weight:bold}
+.cardstat{font-size:12px;margin-top:5px;min-height:16px}
+#c_card,#j_card{direction:ltr;text-align:right}
+.fbt-form{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.fbt-row{display:grid;gap:14px}
+.fbt-row.one{grid-template-columns:1fr}
+.fbt-row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fbt-form .field{margin:0}
+.fbt-btn{text-align:center}
+.fbt-btn .action{margin:6px auto 0;min-width:200px}
+@media (max-width:820px){ .fbt-row.four{grid-template-columns:1fr 1fr} }
+.center-form{max-width:360px;margin:0 auto}
+.center-form .field{margin:0}
+.center-btn{text-align:center}
+.center-btn .action{margin:14px auto 0;min-width:180px}
+.warn.center{max-width:640px;margin:0 auto 14px;text-align:center}
+</style>
+</head>
+<body>
+
+<aside id="side">
+  <div class="brand"><h1>מערכת ניהול קשר</h1><span>סליקה, הוראות קבע ולקוחות</span></div>
+
+  <div class="cat">ראשי</div>
+  <button class="nb active" onclick="tab('p_sum',this);loadSummary()"><span class="ic">📊</span>סיכום</button>
+
+  <div class="cat">חיובים</div>
+  <button class="nb" onclick="tab('p_charge',this)"><span class="ic">💳</span>חיוב / הוראת קבע</button>
+  <button class="nb" onclick="tab('p_bank',this)"><span class="ic">🏦</span>הוראת קבע בנקאית</button>
+  <button class="nb" onclick="tab('p_fbt',this)"><span class="ic">⚡</span>העברה בנקאית בקליק</button>
+  <button class="nb" onclick="tab('p_j5',this)"><span class="ic">🔒</span>תפיסת מסגרת</button>
+  <button class="nb" onclick="tab('p_other',this)"><span class="ic">💵</span>מזומן / ביט</button>
+
+  <div class="cat">ניהול</div>
+  <button class="nb" onclick="tab('p_obl',this);loadObligations()"><span class="ic">🔁</span>ניהול הוראות קבע</button>
+  <button class="nb" onclick="tab('p_tran',this);loadTransactions()"><span class="ic">📄</span>עסקאות</button>
+  <button class="nb" onclick="tab('p_cust',this)"><span class="ic">👥</span>לקוחות ואישורי בנק</button>
+
+  <div class="cat">כלים והגדרות</div>
+  <button class="nb" onclick="tab('p_link',this)"><span class="ic">🔗</span>קישור לדף תשלום</button>
+  <button class="nb" onclick="tab('p_proj',this);renderProjects()"><span class="ic">📁</span>פרויקטים ודפי תשלום</button>
+
+  <div class="cat">כלים</div>
+  <button class="nb" onclick="tab('p_tools',this)"><span class="ic">🧰</span>בדיקת מספרי שגיאה</button>
+</aside>
+
+<main>
+
+<!-- סיכום -->
+<section id="p_sum" class="panel active">
+  <h2>סיכום כספים</h2>
+  <div class="sum-bar">
+    <div id="g_sum" class="sum-filters"></div>
+    <button class="refresh" title="רענן" onclick="loadSummary(this)">↻</button>
+  </div>
+  <div id="sumRes"></div>
+</section>
+<!-- חיוב / הוראת קבע -->
+<section id="p_charge" class="panel">
+  <h2>חיוב / הוראת קבע</h2>
+  <div class="warn">אם לא התקבלה תשובה (ניתוק רשת וכד'), בדוק בלשונית "עסקאות" אם החיוב בוצע לפני שמנסים שוב. כך נמנע חיוב כפול.</div>
+  <div class="grid two" id="g_charge"></div>
+  <button class="action" onclick="run(this,'chargeRes',doCharge,CH_FACTS)">בצע</button>
+  <div id="chargeRes" class="result" style="display:none"></div>
+</section>
+
+<section id="p_bank" class="panel">
+  <h2>הוראת קבע בנקאית</h2>
+  <div class="grid two" id="g_bank"></div>
+  <button class="action" onclick="run(this,'bankRes',doBank,BANK_FACTS)">שלח הוראת קבע</button>
+  <div id="bankRes" class="result" style="display:none"></div>
+</section>
+
+<!-- J5 -->
+<section id="p_j5" class="panel">
+  <h2>תפיסת מסגרת אשראי (J5)</h2>
+  <div class="grid" id="g_j5"></div>
+  <button class="action" onclick="run(this,'j5Res',doJ5,J5_FACTS)">תפוס מסגרת</button>
+  <h3>מימוש או שחרור מסגרת</h3>
+  <div class="grid" id="g_j5b"></div>
+  <button class="action" onclick="run(this,'j5Res',doJ5Exec,J5_FACTS)">ממש חיוב</button>
+  <button class="action secondary" onclick="run(this,'j5Res',doJ5Release)">שחרר מסגרת</button>
+  <div id="j5Res" class="result" style="display:none"></div>
+</section>
+
+<!-- הוראות קבע -->
+<section id="p_obl" class="panel">
+  <h2>ניהול הוראות קבע</h2>
+  <div class="sum-bar">
+    <div id="g_obl_dates" class="sum-filters"></div>
+    <button class="refresh" title="רענן" onclick="loadObligations()">↻</button>
+  </div>
+  <h3>מסננים</h3>
+  <div class="grid three" id="g_obl"></div>
+  <div id="oblRes"></div>
+  <div id="oblManage"></div>
+</section>
+
+<!-- עסקאות -->
+<section id="p_tran" class="panel">
+  <h2>דוח עסקאות</h2>
+  <div class="sum-bar">
+    <div id="g_tran_dates" class="sum-filters"></div>
+    <button class="refresh" title="רענן" onclick="loadTransactions()">↻</button>
+  </div>
+  <h3>מסננים</h3>
+  <div class="grid three" id="g_tran"></div>
+  <div id="tranRes"></div>
+  <div id="tranDetail"></div>
+</section>
+
+<!-- לקוחות -->
+<section id="p_cust" class="panel">
+  <h2>פרטי לקוח</h2>
+  <div class="grid" id="g_cust"></div>
+  <button class="action" onclick="loadCustomer(this)">הצג לקוח</button>
+  <div id="custRes"></div>
+
+  <h3 id="custEdit">עריכת פרטי לקוח</h3>
+  <div class="grid" id="g_cedit"></div>
+  <button class="action" onclick="run(this,'ceRes',doUpdateCustomer)">שמור שינויים</button>
+  <div id="ceRes" class="result" style="display:none"></div>
+
+  <h3>בדיקת אישור בנק לחשבון</h3>
+  <div class="grid" id="g_ba"></div>
+  <button class="action" onclick="run(this,'baRes',doBankAuth,BA_FACTS)">בדוק אישור בנק</button>
+  <div id="baRes" class="result" style="display:none"></div>
+
+  <h3>רשימת אישורי בנק</h3>
+  <div class="grid" id="g_bal"></div>
+  <button class="action" onclick="loadBankAuthList(this)">טען רשימה</button>
+  <div id="balRes"></div>
+</section>
+
+<!-- קישור תשלום -->
+<section id="p_link" class="panel">
+  <h2>יצירת קישור לדף תשלום</h2>
+  <div class="warn">הקישור מכיל טוקן נעול עם הסכום והפרטים. שלח אותו ללקוח בהודעה, או הצג אותו ב-iframe באתר שלך.</div>
+  <div class="grid" id="g_link"></div>
+  <button class="action" onclick="doLink(this)">צור קישור</button>
+  <button class="action secondary" onclick="doTokenLink()">קישור ליצירת טוקן (שמירת כרטיס)</button>
+  <div id="linkRes" class="result" style="display:none"></div>
+</section>
+
+<!-- מזומן וביט -->
+<section id="p_other" class="panel">
+  <h2>רישום תשלום במזומן / צ'ק / העברה</h2>
+  <div class="grid" id="g_cash"></div>
+  <button class="action" onclick="run(this,'cashRes',doCash)">רשום תשלום</button>
+  <div id="cashRes" class="result" style="display:none"></div>
+
+  <h3>תשלום בביט</h3>
+  <div class="grid" id="g_bit"></div>
+  <button class="action" onclick="run(this,'bitRes',doBit,BIT_FACTS)">שלח בקשת ביט</button>
+  <div id="bitRes" class="result" style="display:none"></div>
+</section>
+
+<!-- פרויקטים -->
+<section id="p_proj" class="panel">
+  <h2>פרויקטים ודפי תשלום</h2>
+  <div id="projList"></div>
+  <h3>הוספת פרויקט</h3>
+  <div class="grid" id="g_proj"></div>
+  <button class="action" onclick="addProject(this)">הוסף פרויקט</button>
+  <div id="projMsg"></div>
+</section>
+
+<section id="p_fbt" class="panel">
+  <h2>העברה בנקאית בקליק</h2>
+  <div class="warn center">הפעולה יוצרת קישור מאובטח לדף הבנק, והלקוח מאשר בו את ההעברה. את הקישור צריך לשלוח ללקוח.</div>
+  <div class="fbt-form" id="g_fbt"></div>
+  <div class="fbt-btn">
+    <button class="action" onclick="run(this,'fbtRes',doFastTransfer,FBT_FACTS)">צור קישור העברה</button>
+  </div>
+  <div id="fbtRes" class="result" style="display:none"></div>
+</section>
+
+<section id="p_tools" class="panel">
+  <h2>בדיקת מספרי שגיאה</h2>
+  <div class="center-form" id="g_err"></div>
+  <div class="center-btn">
+    <button class="action" onclick="run(this,'errRes',doErrorText)">הצג תיאור</button>
+  </div>
+  <div id="errRes" class="result" style="display:none"></div>
+</section>
+</main>
+
+<script>
+/* ---------- כלי עזר ---------- */
+const maskRaw = t => String(t).replace(/\d{13,19}/g, m => "•".repeat(m.length - 4) + m.slice(-4));
+const $ = id => document.getElementById(id);
+const val = id => { const e = $(id); return e ? (e.dataset.real || e.value.trim()) : ""; };
+const esc = v => String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+let CFG = {};
+
+function spin(panelId, on){
+  const b = document.querySelector("#"+panelId+" .refresh");
+  if (b){ b.disabled = on; b.classList.toggle("spin", on); }
+}
+
+function tab(id, btn){
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".nb").forEach(x=>x.classList.remove("active"));
+  const panel = $(id);
+  if (panel) panel.classList.add("active");
+  if (btn) btn.classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function F(id, label, o){
+  o = o || {};
+  const cls = o.wide ? ' class="field wide"' : ' class="field"';
+  if (o.options)
+    return `<div${cls} id="f_${esc(id)}">
+      <label>${esc(label)}</label>
+      <select id="${esc(id)}" ${o.on?`onchange="${esc(o.on)}"`:""}>
+        ${o.options.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("")}
+      </select>
+    </div>`;
+  return `<div${cls} id="f_${esc(id)}">
+    <label>${esc(label)}</label>
+    <input id="${esc(id)}" type="${esc(o.type||"text")}"
+      ${o.step?`step="${esc(o.step)}"`:""}
+      ${o.ro?"readonly tabindex=\"-1\"":""}
+      value="${esc(o.value||"")}"
+      placeholder="${esc(o.ph||"")}"
+      autocomplete="off">
+  </div>`;
+}
+function H(title){ return `<div class="sec-title">${esc(title)}</div>`; }
+function fill(id, arr){ $(id).innerHTML = arr.join(""); }
+
+function call(action, data){
+  return new Promise((res, rej) => {
+    if (!(window.google && google.script && google.script.run)) { rej(new Error("החיבור לשרת אינו זמין (הדף לא רץ בתוך Google Apps Script)")); return; }
+    google.script.run
+      .withSuccessHandler(res)
+      .withFailureHandler(e => rej(new Error((e && e.message) || e)))
+      .kesherPageCall(action, data || {});
+  });
+}
+
+function fact(l, v){ return (v == null || v === "") ? "" : `<div><b>${l}:</b> ${esc(v)}</div>`; }
+
+function show(id, r, facts){
+  const el = $(id); el.style.display = "block";
+  const rr = (r && r.RequestResult) ? r.RequestResult : (r || {});
+  const ok = typeof r === "string" || rr.Status === true || rr.Succeeded === true || rr.Success === true || rr.succeeded === true;
+  const msg = rr.Description || rr.Message || rr.message || "";
+  let h = `<div class="${ok?"ok":"bad"}">${ok?"✔ הפעולה הצליחה":"✘ הפעולה נכשלה"}${msg?" — "+esc(msg):""}${rr.Code!=null?" (קוד "+esc(rr.Code)+")":""}</div>`;
+  (facts || []).forEach(f => { h += fact(f[0], typeof f[1] === "function" ? f[1](r) : (r && r[f[1]])); });
+  h += `<details><summary class="muted">תשובה גולמית</summary><pre>${esc(maskRaw(JSON.stringify(r,null,2)))}</pre></details>`;
+  el.innerHTML = h;
+}
+
+async function run(btn, resId, fn, facts){
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "מבצע...";
+  const el = $(resId); el.style.display = "block"; el.innerHTML = '<div class="muted">מבצע פעולה...</div>';
+  try { const r = await fn(); show(resId, r, facts); return r; }
+  catch(e){ el.innerHTML = '<div class="bad">שגיאה: ' + esc(e.message) + '</div>'; }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+
+function table(rows, cols, empty){
+  if (!rows || !rows.length) return `<div class="muted" style="margin-top:12px">${empty||"אין נתונים להצגה"}</div>`;
+  return `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map((r,i)=>`<tr>${cols.map(c=>`<td>${c[1](r,i)}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
+}
+
+const today = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const monthStart = () => today().slice(0,8) + "01";
+const apiDT = (v, end) => v ? v + "T" + (end ? "23:59:59" : "00:00:00") : "";
+const slash = v => v ? v.replace(/-/g,"/") : "";
+const fmt = n => Number(n||0).toLocaleString("he-IL",{minimumFractionDigits:2,maximumFractionDigits:2}) + " ₪";
+const expiryYYMM = s => { const m = String(s||"").replace(/\D/g,""); return m.length===4 ? m.slice(2)+m.slice(0,2) : ""; };
+const fdate = s => { if(!s) return ""; const d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleString("he-IL"); };
+const listOf = r => { const d = r && r.Data; return Array.isArray(d) ? d : (d && (d.TransactionResponseData || [])) || []; };
+const unit = () => 100; // דוח עסקאות תמיד באגורות
+
+/* ---------- בניית הטפסים ---------- */
+const CARD_FIELDS = pre => [
+  F(pre+"_mode","אמצעי חיוב",{options:[["token","טוקן שמור"],["card","מספר כרטיס"]],on:`toggleMode('${pre}')`}),
+  F(pre+"_token","טוקן אשראי"),
+  F(pre+"_card","מספר כרטיס",{ph:"רק לשימוש חד פעמי"}),
+  F(pre+"_exp","תוקף (MM/YY)",{ph:"12/28"})
+];
+function toggleMode(pre){
+  if (pre === "c") return updateCharge();
+  const card = val(pre+"_mode") === "card";
+  $("f_"+pre+"_token").style.display = card ? "none" : "";
+  ["card","exp"].forEach(x => $("f_"+pre+"_"+x).style.display = card ? "" : "none");
+}
+
+/* מסך חיוב / הוראת קבע מאוחד */
+let CHG_LAST = "";
+function updateCharge(){
+  const t = val("c_type"), standing = t === "standing", credit = t === "credit";
+  const card = val("c_mode") === "card";
+  const show = (id, on) => { const el = $("f_"+id); if (el) el.style.display = on ? "" : "none"; };
+  show("c_token", !card);
+  ["c_card","c_exp"].forEach(x => show(x, card));
+  show("c_day", standing);
+  show("c_pay", !credit);
+  if (CHG_LAST !== t){ $("c_pay").value = standing ? "9999" : "1"; CHG_LAST = t; }
+  $("lbl_amount").textContent = standing ? "סכום חיוב חודשי בש\"ח" : (credit ? "סכום לזיכוי בש\"ח" : "סכום כולל בש\"ח");
+  $("lbl_pay").textContent = standing ? "מספר חיובים (9999 = ללא הגבלה)" : "מספר תשלומים";
+  $("btnCharge").textContent = standing ? "הקם הוראת קבע" : (credit ? "בצע זיכוי" : "בצע חיוב");
+  const n = Number(val("c_pay")), a = Number(val("c_amount"));
+  let h = "";
+  if (standing && a > 0) h = "יחויבו " + a.toFixed(2) + " ₪ בכל חודש. אם לא בוחרים יום, החיוב ממשיך ביום שבו הוקמה ההוראה.";
+  else if (credit) h = "זיכוי ישיר לכרטיס, בלי קשר לעסקה מסוימת. לזיכוי עסקה קיימת השתמש בלשונית 'עסקאות'.";
+  else if (n > 1 && a > 0) h = "סכום כולל " + a.toFixed(2) + " ₪ ב-" + n + " תשלומים = " + (a/n).toFixed(2) + " ₪ בכל תשלום";
+  $("c_hint").textContent = h;
+}
+
+function doCharge(){
+  if (!(Number(val("c_amount")) > 0)) throw new Error("יש להזין סכום תקין");
+  if (!val("c_project")) throw new Error("יש להזין מספר פרויקט");
+  const t = val("c_type"), standing = t === "standing", credit = t === "credit";
+  const n = Math.max(1, parseInt(val("c_pay") || "1", 10));
+  const d = {customerRef:val("c_ref"),firstName:val("c_first"),lastName:val("c_last"),phone:val("c_phone"),email:val("c_email"),tz:val("c_tz"),
+    amount:val("c_amount"),projectNumber:val("c_project"),paymentPage:val("c_page"),
+    receiptName:val("c_receipt"),receiptFor:val("c_for"),comment:val("c_comment")};
+  cardPart("c", d);
+
+  if (credit){
+    d.direction = "credit"; d.creditType = "1"; d.numPayment = "1";
+    if (!confirm("לזכות את הכרטיס ב-" + d.amount + " ₪ ?")) throw new Error("בוטל על ידי המשתמש");
+    return call("charge", d).finally(() => wipeCard("c"));
+  }
+
+  if (standing){
+    const day = val("c_day") ? parseInt(val("c_day"), 10) : 0;
+    if (val("c_day") && !(day >= 1 && day <= 31)) throw new Error("יום החיוב חייב להיות בין 1 ל-31");
+    d.creditType = "10"; d.numPayment = String(n); if (day) d.day = day;
+    const dd = new Date().getDate();
+    let msg = "להקים הוראת קבע באשראי: " + d.amount + " ₪ בחודש, " + (n >= 9999 ? "ללא הגבלה" : n + " חיובים") + "?\n\nהחיוב הראשון צפוי לרדת עכשיו.";
+    if (day && day < dd)
+      msg = "⚠ יום החיוב שבחרת (" + day + ") כבר עבר החודש.\nהחיוב הראשון ירד עכשיו (היום " + dd + "), ומהחודש הבא ביום " + day + ".\n\n" + msg;
+    else if (day && day > dd)
+      msg = "⚠ החיוב הראשון ירד עכשיו, לפני יום החיוב שבחרת (" + day + ").\n\n" + msg;
+    if (!confirm(msg)) throw new Error("בוטל על ידי המשתמש");
+    return call("charge", d).finally(() => wipeCard("c"));
+  }
+
+  d.creditType = n > 1 ? "8" : "1"; d.numPayment = String(n);
+  const q = n > 1 ? "לחייב סה\"כ " + d.amount + " ₪ ב-" + n + " תשלומים (" + (Number(d.amount)/n).toFixed(2) + " ₪ כל אחד)?" : "לחייב " + d.amount + " ₪ ?";
+  if (!confirm(q)) throw new Error("בוטל על ידי המשתמש");
+  return call("charge", d).finally(() => wipeCard("c"));
+}
+
+let CUR_CUST = {};
+const CEDIT = [["ce_ref","מזהה לקוח (לא ניתן לשינוי)"],["ce_first","שם פרטי"],["ce_last","שם משפחה"],["ce_tz","תעודת זהות"],
+  ["ce_phone","טלפון"],["ce_phone2","טלפון נוסף"],["ce_email","דוא\"ל"],["ce_address","כתובת"],["ce_house","מספר בית"],
+  ["ce_entrance","כניסה"],["ce_floor","קומה"],["ce_apt","מספר דירה"],["ce_city","עיר"],["ce_country","ארץ"],["ce_fax","פקס"],["ce_comment","הערה"]];
+
+
+function initForms(){
+    fill("g_sum",[F("s_from","מתאריך",{type:"date",value:monthStart()}),F("s_to","עד תאריך",{type:"date",value:today()})]);
+
+  fill("g_charge",[
+    H("פרטי לקוח"),
+    F("c_ref","מזהה לקוח (במערכת שלך)"),F("c_tz","תעודת זהות"),
+    F("c_first","שם פרטי"),F("c_last","שם משפחה"),
+    F("c_phone","טלפון"),F("c_email","דוא\"ל"),
+
+    H("פרטי תשלום"),
+    F("c_mode","אמצעי חיוב",{options:[["token","טוקן שמור"],["card","מספר כרטיס"]],on:"updateCharge()"}),
+    F("c_type","סגנון חיוב",{options:[["1","חיוב מיידי / תשלומים"],["standing","הוראת קבע (אשראי)"],["credit","זיכוי לכרטיס"]],on:"updateCharge()"}),
+    PF("c_project","פרויקט"),
+    F("c_page","דף תשלום (לפי הפרויקט)",{ro:true}),
+    F("c_amount","סכום בש\"ח",{type:"number",step:"0.01"}),
+    F("c_pay","מספר תשלומים",{type:"number",value:"1"}),
+    `<div class="wide muted" id="c_hint"></div>`,
+    F("c_token","טוקן אשראי"),
+    F("c_card","מספר כרטיס",{ph:"רק לשימוש חד פעמי"}),
+    F("c_exp","תוקף (MM/YY)",{ph:"12/28"}),
+    F("c_day","יום חיוב בכל חודש (1-31)",{type:"number",value:String(new Date().getDate())}),
+    F("c_for","עבור"),F("c_receipt","שם לקבלה"),
+    F("c_comment","הערה",{wide:true})
+  ]);  
+// תוויות דינמיות
+  $("f_c_amount").querySelector("label").id = "lbl_amount";
+  $("f_c_pay").querySelector("label").id = "lbl_pay";
+  $("g_charge").insertAdjacentHTML("afterend", ""); // שמירה על סדר
+  const b = document.querySelector("#p_charge > button.action"); if (b) b.id = "btnCharge";
+
+  fill("g_bank",[
+    H("פרטי לקוח"),
+    F("b_ref","מזהה לקוח"),F("b_first","שם פרטי"),F("b_last","שם משפחה"),F("b_phone","טלפון"),F("b_email","דוא\"ל"),
+    H("פרטי הוראה"),
+    F("b_bank","קוד בנק (2 ספרות)"),F("b_branch","מספר סניף"),F("b_account","מספר חשבון"),
+    F("b_amount","סכום חודשי בש\"ח",{type:"number",step:"0.01"}),
+    F("b_pay","מספר תשלומים (9999 ללא הגבלה)",{type:"number",value:"9999"}),
+    F("b_date","תאריך תחילת גבייה",{type:"date",value:today()}),
+    PF("b_project","פרויקט"),
+    F("b_receipt","שם לקבלה"),F("b_for","עבור"),F("b_comment","הערה",{wide:true}),
+    `<div class="field wide"><label>חתימת בעל החשבון</label>
+      <canvas id="sig" width="800" height="180"></canvas>
+      <button class="action secondary small" type="button" onclick="clearSig()">נקה חתימה</button></div>`
+  ]);
+  initSig();
+
+  fill("g_j5",[F("j_ref","מזהה לקוח"),F("j_first","שם פרטי"),F("j_last","שם משפחה"),F("j_phone","טלפון"),F("j_email","דוא\"ל"),
+    F("j_tz","תעודת זהות"),F("j_amount","סכום לתפיסה בש\"ח",{type:"number",step:"0.01"}),...CARD_FIELDS("j"),PF("j_project","פרויקט")]);
+  fill("g_j5b",[F("j_tran","מזהה עסקת J5"),F("j_final","סכום למימוש בש\"ח",{type:"number",step:"0.01"})]);
+
+  fill("g_obl_dates",[F("o_from","מתאריך",{type:"date",value:"2020-01-01"}),F("o_to","עד תאריך",{type:"date",value:today()})]);
+  fill("g_obl",[F("o_ref","אסמכתא (לא חובה)"),
+    F("o_filter","סינון",{options:[["","הכל"],["1","פעילות"],["2","מושהות"],["3","מבוטלות"]]}),
+    F("o_search","חיפוש לפי שם")]);
+
+  fill("g_tran_dates",[F("t_from","מתאריך",{type:"date",value:monthStart()}),F("t_to","עד תאריך",{type:"date",value:today()})]);
+  fill("g_tran",[F("t_search","חיפוש חופשי בתוצאות"),
+    F("t_type","סוג",{options:[["5","הכל"],["1","אשראי וביט"],["2","הוראות קבע בנקאיות"]]}),
+    F("t_status","סטטוס",{options:[["0","הכל"],["1","הצליחו"],["2","נכשלו"]]})]);
+
+  fill("g_cust",[F("cu_ref","מזהה לקוח חיצוני")]);
+  fill("g_ba",[F("ba_bank","קוד בנק"),F("ba_branch","סניף"),F("ba_account","חשבון")]);
+  fill("g_bal",[F("bl_from","מתאריך",{type:"date",value:monthStart()}),F("bl_to","עד תאריך",{type:"date",value:today()})]);
+
+  fill("g_link",[PF("l_project","פרויקט"),F("l_page","מספר דף תשלום"),F("l_amount","סכום בש\"ח",{type:"number",step:"0.01"}),
+    F("l_type","סוג",{options:[["1","חיוב חד פעמי"],["2","תשלומים"],["3","הוראת קבע באשראי"],["4","תשלומים בהוראת קבע (אשראי)"],["5","הוראת קבע בנקאית"],["6","ביט"]]}),
+    F("l_first","שם פרטי"),F("l_last","שם משפחה"),F("l_phone","טלפון"),F("l_email","דוא\"ל"),F("l_tz","תעודת זהות"),F("l_ref","מזהה לקוח")]);
+
+  fill("g_cash",[F("m_type","סוג תשלום",{options:[["Cash","מזומן"],["Check","צ'ק"],["BankTransfer","העברה בנקאית"],["Wallet","ארנק"]]}),
+    F("m_dir","סוג פעולה",{options:[["debit","חיוב (קבלה)"],["credit","זיכוי"]]}),
+    F("m_amount","סכום בש\"ח",{type:"number",step:"0.01"}),PF("m_project","פרויקט"),F("m_first","שם פרטי"),F("m_last","שם משפחה"),
+    F("m_phone","טלפון"),F("m_bank","בנק"),F("m_branch","סניף"),F("m_account","חשבון"),F("m_check","מספר צ'ק"),F("m_comment","הערה")]);
+  fill("g_bit",[F("bt_phone","טלפון המשלם"),F("bt_amount","סכום בש\"ח",{type:"number",step:"0.01"}),PF("bt_project","פרויקט"),
+    F("bt_first","שם פרטי"),F("bt_last","שם משפחה")]);
+
+  fill("g_proj",[F("pj_name","שם הפרויקט"),F("pj_number","מספר פרויקט"),F("pj_page","מספר דף תשלום")]);
+  toggleMode("j");
+  CHG_LAST = "";
+  updateCharge();
+  fill("g_err",[F("e_code","קוד שגיאה")]);
+  fill("g_fbt",[
+    `<div class="fbt-row one">${F("fb_amount","סכום לתשלום בש\"ח",{type:"number",step:"0.01"})}</div>`,
+    `<div class="fbt-row one">${F("fb_reason","סיבת ההעברה")}</div>`,
+    `<div class="fbt-row four">${F("fb_bank","קוד בנק")}${F("fb_branch","סניף")}${F("fb_account","חשבון")}${F("fb_tz","ת.ז. בעל החשבון")}</div>`
+  ]);
+  fill("g_cedit",CEDIT.map(function(x){ return F(x[0], x[1]); }));
+  markRequired();
+}
+
+/* ---------- כלים נוספים ---------- */
+function doErrorText(){ if(!val("e_code")) throw new Error("יש להזין קוד"); return call("errorText",{code:val("e_code")}); }
+const FBT_FACTS = [["קישור להעברה","Link"],["מספר עסקה","NumTransaction"]];
+function doFastTransfer(){
+  if (!(Number(val("fb_amount"))>0)) throw new Error("יש להזין סכום");
+  if (!confirm("ליצור קישור להעברה של " + val("fb_amount") + " ₪ ?")) throw new Error("בוטל על ידי המשתמש");
+  return call("fastBankTransfer",{amount:val("fb_amount"),bank:val("fb_bank"),branch:val("fb_branch"),account:val("fb_account"),tz:val("fb_tz"),reason:val("fb_reason")});
+}
+
+/* ---------- עריכת לקוח ---------- */
+function editCustomer(){
+  const c = CUR_CUST || {};
+  const m = {ce_first:"FirstName",ce_last:"LastName",ce_phone:"Phone",ce_phone2:"Phone2",ce_email:"Mail",ce_address:"Address",
+    ce_house:"NumHouse",ce_entrance:"Entrance",ce_floor:"Floor",ce_apt:"ApartmentNumber",ce_city:"City",ce_comment:"Comment"};
+  Object.keys(m).forEach(id => { if ($(id)) $(id).value = c[m[id]] == null ? "" : c[m[id]]; });
+  $("ce_ref").value = val("cu_ref");
+  $("custEdit").scrollIntoView({behavior:"smooth"});
+}
+function doUpdateCustomer(){
+  if (!val("ce_ref")) throw new Error("חסר מזהה לקוח");
+  if (!confirm("לעדכן את פרטי הלקוח " + val("ce_ref") + "?")) throw new Error("בוטל על ידי המשתמש");
+  return call("updateCustomer",{customerRef:val("ce_ref"),firstName:val("ce_first"),lastName:val("ce_last"),tz:val("ce_tz"),
+    phone:val("ce_phone"),phone2:val("ce_phone2"),email:val("ce_email"),address:val("ce_address"),numHouse:val("ce_house"),
+    entrance:val("ce_entrance"),floor:val("ce_floor"),apartment:val("ce_apt"),city:val("ce_city"),country:val("ce_country"),
+    fax:val("ce_fax"),comment:val("ce_comment")});
+}
+CEDIT; // (ההגדרה למעלה חייבת להופיע לפני initForms – ראה הערה למטה)
+
+/* ---------- קישור יצירת טוקן ---------- */
+function doTokenLink(){
+  const el = $("linkRes"); el.style.display = "block";
+  if (!val("l_page") || !val("l_ref")) { el.innerHTML = '<div class="bad">יש להזין מספר דף תשלום (מסוג "יצירת טוקן") ומזהה לקוח</div>'; return; }
+  const url = "https:\x2F\x2Fultra.kesherhk.info\x2Fexternal\x2FpaymentPage\x2F" + encodeURIComponent(val("l_page")) + "?customerRef=" + encodeURIComponent(val("l_ref"));
+  el.innerHTML = `<div class="ok">✔ הקישור נוצר</div><div class="linkbox" id="lnk">${esc(url)}</div>
+    <button class="action small" onclick="navigator.clipboard.writeText($('lnk').textContent)">העתק</button>`;
+}
+
+/* ---------- חיוב אשראי / הוראת קבע ---------- */
+const CH_FACTS = [["מספר עסקה","NumTransaction"],["מספר אישור","OKNum"],["כרטיס","CardMumber"],["טוקן","Token"],["סכום (אגורות)","Sum"],["חברה סולקת","ClearingCompany"],["אסמכתת הוראת קבע","ObligationReference"],["קישור להוראת הקבע","PaymentUrl"]];
+const J5_FACTS = [["מזהה J5 (לשמירה!)","J5TranId"],["מספר עסקה","NumTransaction"],["מספר אישור","OKNum"],["כרטיס","CardMumber"],["טוקן","Token"]];
+
+function cardPart(pre, d){
+  if (val(pre+"_mode") === "token"){
+    if (!val(pre+"_token")) throw new Error("יש להזין טוקן");
+    d.token = val(pre+"_token");
+  } else {
+    const ex = expiryYYMM(val(pre+"_exp"));
+    if (!val(pre+"_card") || !ex) throw new Error("יש להזין מספר כרטיס ותוקף בפורמט MM/YY");
+    d.cardNumber = val(pre+"_card").replace(/\s/g,""); d.expiry = ex;
+  }
+}
+
+function wipeCard(pre){
+  ["card","exp"].forEach(x => {
+    const id = pre + "_" + x;
+    if (x === "card") clearCardField(id); else if ($(id)) $(id).value = "";
+  });
+}
+
+function doJ5(){
+  if (!(Number(val("j_amount")) > 0)) throw new Error("יש להזין סכום תקין");
+  if (!val("j_project")) throw new Error("יש להזין מספר פרויקט");
+  const d = {customerRef:val("j_ref"),firstName:val("j_first"),lastName:val("j_last"),phone:val("j_phone"),email:val("j_email"),tz:val("j_tz"),
+    amount:val("j_amount"),projectNumber:val("j_project")};
+  cardPart("j", d);
+  if (!confirm("לתפוס מסגרת בסך " + d.amount + " ₪ ?")) throw new Error("בוטל על ידי המשתמש");
+  return call("j5", d).then(r => { if ($("j_tran") && r && r.J5TranId) $("j_tran").value = r.J5TranId; return r; }).finally(() => wipeCard("j"));
+}
+function doJ5Exec(){
+  if (!val("j_tran") || !(Number(val("j_final")) > 0)) throw new Error("יש להזין מזהה J5 וסכום למימוש");
+  if (!confirm("לממש חיוב של " + val("j_final") + " ₪ ?")) throw new Error("בוטל על ידי המשתמש");
+  return call("j5Execute", {tranId: val("j_tran"), amount: val("j_final")});
+}
+function doJ5Release(){
+  if (!val("j_tran")) throw new Error("יש להזין מזהה J5");
+  if (!confirm("לשחרר את המסגרת?")) throw new Error("בוטל על ידי המשתמש");
+  return call("j5Release", {tranId: val("j_tran")});
+}
+
+/* ---------- הוראת קבע בנקאית + חתימה ---------- */
+let canvas = null, ctx = null, drawing = false, signed = false;
+function initSig(){
+  canvas = $("sig"); ctx = canvas.getContext("2d");
+  const pt = e => { const r = canvas.getBoundingClientRect(); return {x:(e.clientX-r.left)*canvas.width/r.width, y:(e.clientY-r.top)*canvas.height/r.height}; };
+  canvas.addEventListener("pointerdown", e => { drawing = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", e => { if (!drawing) return; const p = pt(e); ctx.lineWidth=3; ctx.lineCap="round"; ctx.strokeStyle="#111"; ctx.lineTo(p.x,p.y); ctx.stroke(); signed = true; });
+  ["pointerup","pointercancel"].forEach(ev => canvas.addEventListener(ev, () => drawing = false));
+}
+function clearSig(){ ctx.clearRect(0,0,canvas.width,canvas.height); signed = false; }
+
+const BANK_FACTS = [["אסמכתת הוראת קבע","Data"]];
+function doBank(){
+  if (!(Number(val("b_amount")) > 0)) throw new Error("יש להזין סכום חודשי");
+  if (!val("b_bank")||!val("b_branch")||!val("b_account")) throw new Error("יש להזין בנק, סניף וחשבון");
+  if (!val("b_project")) throw new Error("יש להזין מספר פרויקט");
+  if (!signed) throw new Error("חסרה חתימת בעל החשבון");
+  const d = {customerRef:val("b_ref"),firstName:val("b_first"),lastName:val("b_last"),phone:val("b_phone"),email:val("b_email"),
+    bank:val("b_bank"),branch:val("b_branch"),account:val("b_account"),amount:val("b_amount"),numPayment:val("b_pay"),
+    startDate:val("b_date"),projectNumber:val("b_project"),receiptName:val("b_receipt"),receiptFor:val("b_for"),comment:val("b_comment"),
+    signature:canvas.toDataURL("image/png").split(",")[1]};
+  let msg = "להקים הוראת קבע בסך " + d.amount + " ₪ לחודש?";
+  if (d.startDate && d.startDate < today()) msg = "⚠ תאריך תחילת הגבייה כבר עבר – ההוראה תיווצר על התאריך של היום.\n\n" + msg;
+  if (!confirm(msg)) throw new Error("בוטל על ידי המשתמש");
+  return call("bankObligation", d);
+}
+
+/* ---------- ניהול הוראות קבע ---------- */
+const OB_STATUS = {1:"פעיל",2:"מושהה",3:"מבוטל",4:"אין אישור בנק",5:"ממתין לאישור בנק",6:"אישור בנק בוטל",7:"אמצ\"ת בוטל",8:"הסתיים",9:"שגיאת אתחול"};
+let OBL = [];
+
+let OSORT = true;
+async function loadObligations(){
+  $("oblRes").innerHTML = '<div class="muted" style="text-align:center;margin-top:16px">טוען...</div>';
+  spin("p_obl", true);
+  try {
+    const r = await call("obligations", {fromDate:slash(val("o_from")), toDate:slash(val("o_to")), reference:val("o_ref")});
+    OBL = (r && r.Obligation) || [];
+    renderObl();
+  } catch(e){ $("oblRes").innerHTML = '<div class="bad">שגיאה: '+esc(e.message)+'</div>'; }
+  finally { spin("p_obl", false); }
+}
+function renderObl(){
+  const f = val("o_filter"), s = val("o_search").toLowerCase();
+  const idx = [];
+  OBL.forEach((o,i) => { if ((!f || String(o.StatusId)===f) && (!s || String(o.Name||"").toLowerCase().includes(s))) idx.push(i); });
+  if (OSORT) idx.sort((a,b) => String(OBL[a].Name||"").localeCompare(String(OBL[b].Name||""), "he"));
+  const act = OBL.filter(o => String(o.StatusId)==="1");
+  const cards = `<div class="cards"><div class="card">הוראות שנמצאו<b>${OBL.length}</b></div>
+    <div class="card">פעילות<b>${act.length}</b></div>
+    <div class="card">סך גבייה חודשית (פעילות)<b>${fmt(act.reduce((a,o)=>a+Number(o.Sum||0),0))}</b></div></div>`;
+  $("oblRes").innerHTML = cards + table(idx, [
+    ["אסמכתא",i=>esc(OBL[i].Reference)],
+    [`<span style="cursor:pointer" title="מיון לפי א-ב" onclick="OSORT=!OSORT;renderObl()">שם ${OSORT?"▲":"⇅"}</span>`,i=>esc(OBL[i].Name)],
+    ["סכום",i=>fmt(OBL[i].Sum)],["יום",i=>esc(OBL[i].Day)],
+    ["סטטוס",i=>esc(OB_STATUS[OBL[i].StatusId]||OBL[i].Status||"")],["אמצעי",i=>esc(OBL[i].ChargeOptionType)],
+    ["אישור בנק",i=>esc(OBL[i].HasBankAuth||"")],["עברו",i=>esc(OBL[i].PassedPayments)],["נכשלו",i=>esc(OBL[i].NotPassedPayments)],
+    ["חיוב אחרון",i=>fdate(OBL[i].LastTranDate)],["",i=>`<button class="action small" onclick="manageObl(${i})">נהל</button>`]
+  ], "לא נמצאו הוראות קבע");
+}
+
+function closeObl(){ $("oblManage").innerHTML = ""; window.scrollTo({top:0,behavior:"smooth"}); }
+
+function manageObl(i){
+  const o = OBL[i];
+  $("oblManage").innerHTML = `<div class="box"><button class="action small danger" style="float:left;margin:0" onclick="closeObl()">✕ סגור</button><h2>ניהול הוראה ${esc(o.Reference)} — ${esc(o.Name)}</h2>
+    <div class="grid">
+      ${F("mo_amount","סכום חדש בש\"ח",{type:"number",step:"0.01",value:o.Sum?Number(o.Sum):""})}
+      ${F("mo_day","יום חיוב בחודש",{type:"number",value:o.Day||""})}
+      ${F("mo_status","סטטוס",{options:[["","ללא שינוי"],["1","פעיל"],["2","מושהה"],["3","מבוטל"]]})}
+      ${F("mo_pay","מספר תשלומים כולל",{type:"number"})}
+      ${F("mo_start","תאריך התחלה (רק אם טרם התחילה)",{type:"date"})}
+      ${F("mo_pause","השהיה עד (עם סטטוס מושהה)",{type:"date"})}
+    </div>
+    <button class="action" onclick="run(this,'moRes',()=>doUpdateObl(OBL[${i}].Reference))">עדכן הוראה</button>
+    <h3>חיוב חד פעמי בגבייה הקרובה</h3>
+    <div class="grid">${F("mn_amount","סכום בש\"ח (לא משנה את ההוראה)",{type:"number",step:"0.01"})}</div>
+    <button class="action secondary" onclick="run(this,'moRes',()=>doChargeNext(OBL[${i}].Reference))">הוסף חיוב לגבייה הקרובה</button>
+    <h3>החלפת אמצעי תשלום</h3>
+    <div class="grid">
+      ${F("mc_type","סוג",{options:[["1","כרטיס אשראי"],["2","חשבון בנק"]]})}
+      ${F("mc_name","שם בעל האמצעי")}${F("mc_tz","תעודת זהות (חובה לבנק)")}
+      ${F("mc_acc","מספר חשבון / מספר כרטיס")}${F("mc_exp","תוקף MMYY / מספר סניף")}${F("mc_bank","קוד בנק (לבנק בלבד)")}
+      ${F("mc_token","האם השדה הוא טוקן?",{options:[["true","טוקן"],["false","מספר כרטיס"]]})}
+    </div>
+    <button class="action secondary" onclick="run(this,'moRes',()=>doChangeOption(OBL[${i}].Reference))">החלף אמצעי תשלום</button>
+    <div id="moRes" class="result" style="display:none"></div></div>`;
+  markRequired();
+  $("oblManage").scrollIntoView({behavior:"smooth"});
+}
+function doUpdateObl(ref){
+  if (val("mo_status")==="2" && !val("mo_pause")) { if(!confirm("סטטוס מושהה ללא תאריך סיום השהיה. להמשיך?")) throw new Error("בוטל"); }
+  if (val("mo_status")==="3" && !confirm("לבטל את ההוראה?")) throw new Error("בוטל על ידי המשתמש");
+  return call("updateObligation", {reference:ref, amount:val("mo_amount"), day:val("mo_day"), status:val("mo_status"),
+    numPayments:val("mo_pay"), startDate:val("mo_start"), pausedTill:val("mo_pause")});
+}
+function doChargeNext(ref){
+  if (!(Number(val("mn_amount")) > 0)) throw new Error("יש להזין סכום");
+  if (!confirm("להוסיף חיוב של " + val("mn_amount") + " ₪ לגבייה הקרובה?")) throw new Error("בוטל על ידי המשתמש");
+  return call("chargeNext", {reference:ref, amount:val("mn_amount")});
+}
+function doChangeOption(ref){
+  const type = Number(val("mc_type"));
+  if (!val("mc_acc") || !val("mc_exp")) throw new Error("יש למלא חשבון/כרטיס ותוקף/סניף");
+  if (type === 2 && (!val("mc_tz") || !val("mc_bank"))) throw new Error("לבנק חובה ת.ז. וקוד בנק");
+  if (!confirm("להחליף את אמצעי התשלום של הוראה " + ref + "?")) throw new Error("בוטל על ידי המשתמש");
+  return call("changeChargeOption", {reference:ref,type:type,name:val("mc_name"),tz:val("mc_tz"),accountOrToken:val("mc_acc"),
+    expiryOrBranch:val("mc_exp"),bank:val("mc_bank"),isToken:val("mc_token")==="true"}).finally(()=>{ if($("mc_acc")) $("mc_acc").value=""; });
+}
+
+/* ---------- עסקאות ---------- */
+let TRANS = [];
+let TSORT = true;
+async function loadTransactions(){
+  $("tranRes").innerHTML = '<div class="muted" style="text-align:center;margin-top:16px">טוען...</div>';
+  spin("p_tran", true);
+  try {
+    const r = await call("transactions", {fromDate:apiDT(val("t_from")), toDate:apiDT(val("t_to"),1), type:val("t_type"), status:val("t_status")});
+    if (r && r.Status === false) throw new Error(r.Description || "שגיאה בטעינה");
+    TRANS = listOf(r);
+    renderTrans();
+  } catch(e){ $("tranRes").innerHTML = '<div class="bad">שגיאה: '+esc(e.message)+'</div>'; }
+  finally { spin("p_tran", false); }
+}
+function renderTrans(){
+  const s = val("t_search").toLowerCase();
+  const idx = [];
+  TRANS.forEach((t,i) => { if (!s || JSON.stringify(t).toLowerCase().includes(s)) idx.push(i); });
+  if (TSORT) idx.sort((a,b) => String(TRANS[a].Name||"").localeCompare(String(TRANS[b].Name||""), "he"));
+  const total = idx.reduce((a,i)=>a+Number(TRANS[i].Total||0),0) / unit();
+  $("tranRes").innerHTML = `<div class="cards"><div class="card">עסקאות<b>${idx.length}</b></div><div class="card">סכום כולל מוצג<b>${fmt(total)}</b></div></div>` +
+    table(idx, [
+      ["מס' עסקה",i=>esc(TRANS[i].NumTransaction||TRANS[i].Id)],["תאריך",i=>fdate(TRANS[i].TranDate)],
+      [`<span style="cursor:pointer" title="מיון לפי א-ב" onclick="TSORT=!TSORT;renderTrans()">שם ${TSORT?"▲":"⇅"}</span>`,i=>esc(TRANS[i].Name)],
+      ["סכום",i=>fmt(Number(TRANS[i].Total||0)/unit())],["אמצעי",i=>esc(TRANS[i].ChargeOptionType)],["סטטוס",i=>esc(TRANS[i].Status)],
+      ["פרויקט",i=>esc(TRANS[i].ProjectName)],["מס' אישור",i=>esc(TRANS[i].OKNum||"")],["הוראת קבע",i=>esc(TRANS[i].ObligationReference||"")],
+      ["",i=>`
+        <button class="action small secondary" onclick="trDetails(${i})">פרטים</button>
+        <button class="action small" onclick="trAct('refund',${i})">זיכוי</button>
+        <button class="action small danger" onclick="trAct('cancelTran',${i})">ביטול</button>
+        <button class="action small secondary" onclick="trAct('retry',${i})">נסה שוב</button>`],
+    ], "לא נמצאו עסקאות בטווח");
+}
+
+async function trDetails(i){
+  const id = TRANS[i].NumTransaction || TRANS[i].Id;
+  $("tranDetail").innerHTML = '<div class="box muted">טוען פרטי עסקה...</div>';
+  try {
+    const r = await call("tranDetails", {transactionNum:id});
+    $("tranDetail").innerHTML = `<div class="box"><h2>עסקה ${esc(id)}</h2>
+      ${fact("שם",r.Name)}${fact("סכום (אגורות)",r.Total)}${fact("סטטוס",r.Status)}${fact("מספר אישור",r.OKNum)}${fact("כרטיס",r.NumCard)}
+      ${r.OriginalDoc?`<div><a target="_blank" rel="noopener" href="${esc(r.OriginalDoc)}">מסמך מקור</a></div>`:""}
+      ${r.CopyDoc?`<div><a target="_blank" rel="noopener" href="${esc(r.CopyDoc)}">העתק מסמך</a></div>`:""}
+      <details><summary class="muted">כל הנתונים</summary><pre>${esc(JSON.stringify(r,null,2))}</pre></details></div>`;
+  } catch(e){ $("tranDetail").innerHTML = '<div class="box bad">שגיאה: '+esc(e.message)+'</div>'; }
+}
+async function trAct(kind, i){
+  const id = TRANS[i].NumTransaction || TRANS[i].Id;
+  const names = {refund:"לזכות במלואה",cancelTran:"לבטל (לפני שידור)",retry:"לנסות שוב"};
+  if (!confirm("האם " + names[kind] + " את עסקה " + id + "?")) return;
+  $("tranDetail").innerHTML = '<div class="box muted">מבצע...</div>';
+  try {
+    const r = await call(kind, {transactionNum:id, cancelHok:false});
+    $("tranDetail").innerHTML = '<div class="box" id="trActRes"></div>'; show("trActRes", r);
+  } catch(e){ $("tranDetail").innerHTML = '<div class="box bad">שגיאה: '+esc(e.message)+'</div>'; }
+}
+
+/* ---------- סיכום ---------- */
+async function loadSummary(btn){
+  const el = $("sumRes"); el.innerHTML = '<div class="muted" style="text-align:center;margin-top:16px">טוען...</div>';
+  const rb = document.querySelector("#p_sum .refresh");
+  if (rb){ rb.disabled = true; rb.classList.add("spin"); }
+  try {
+    const base = {fromDate:apiDT(val("s_from")), toDate:apiDT(val("s_to"),1), type:5};
+    const [ok, fail, obl] = await Promise.all([
+      call("transactions", Object.assign({status:1}, base)),
+      call("transactions", Object.assign({status:2}, base)),
+      call("obligations", {fromDate:"2010/01/01", toDate:slash(today()), reference:""})
+    ]);
+    const okList = listOf(ok), failList = listOf(fail), obList = (obl && obl.Obligation) || [];
+    const sum = okList.reduce((a,t)=>a+Number(t.Total||0),0) / unit();
+    const byType = {}; okList.forEach(t => { const k = t.ChargeOptionType || "אחר"; byType[k] = (byType[k]||0) + Number(t.Total||0)/unit(); });
+    const byProj = {}; okList.forEach(t => { const k = t.ProjectName || t.ProjectNum || "ללא"; byProj[k] = (byProj[k]||0) + Number(t.Total||0)/unit(); });
+    const act = obList.filter(o => String(o.StatusId)==="1");
+    const monthly = act.reduce((a,o)=>a+Number(o.Sum||0),0);
+    const row = obj => {
+      const ks = Object.keys(obj).sort((a,b)=>a.localeCompare(b,"he"));
+      return ks.length ? `<div class="srow">${ks.map(k=>`<div class="card">${esc(k)}<b>${fmt(obj[k])}</b></div>`).join("")}</div>`
+                       : '<div class="muted" style="text-align:center;margin-top:12px">אין נתונים להצגה</div>';
+    };
+    el.innerHTML = `
+      <div class="srow">
+        <div class="card big">סכום נכנס בטווח<b>${fmt(sum)}</b></div>
+        <div class="card big">גבייה חודשית צפויה<b>${fmt(monthly)}</b></div>
+      </div>
+      <div class="srow">
+        <div class="card">הוראות קבע פעילות<b>${act.length}</b></div>
+        <div class="card">עסקאות שהצליחו<b>${okList.length}</b></div>
+        <div class="card">עסקאות שנכשלו<b>${failList.length}</b></div>
+      </div>
+      <h3>לפי אמצעי תשלום</h3>${row(byType)}
+      <h3>לפי פרויקט</h3>${row(byProj)}`;
+  } catch(e){ el.innerHTML = '<div class="bad">שגיאה: '+esc(e.message)+'</div>'; }
+  finally { if (rb){ rb.disabled = false; rb.classList.remove("spin"); } }
+}
+
+/* ---------- לקוחות ואישורי בנק ---------- */
+async function loadCustomer(btn){
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "טוען...";
+  $("custRes").innerHTML = '<div class="muted">טוען...</div>';
+  try {
+    const r = await call("customer", {customerRef:val("cu_ref")});
+    if (r.Succeeded === false) throw new Error(r.Message || "הלקוח לא נמצא");
+    const e = r.Entity || {}, c = e.Customer || {};
+    $("custRes").innerHTML = `<div class="box"><h2>${esc(c.LastName||"")} ${esc(c.FirstName||"")}</h2>
+      ${fact("טלפון",c.Phone)}${fact("דוא\"ל",c.Mail)}${fact("כתובת",c.Address)}${fact("מזהה קשר",c.ClientRef)}</div>
+      <h3>הוראות קבע</h3>${table(e.Obligations||[],[["אסמכתא",o=>esc(o.ObligationReference)],["סכום",o=>fmt(o.Sum)],["יום",o=>esc(o.ChargeDay)],
+        ["סטטוס",o=>esc(OB_STATUS[o.ObligationStatus]||o.ObligationStatus)],["התחלה",o=>esc(o.StartDate)],["אמצעי",o=>esc(o.Token||o.AccountNumber||"")]],"אין הוראות קבע")}
+      <h3>עסקאות</h3>${table(e.Transactions||[],[["תאריך",t=>esc(t.TransactionDate)],["סכום",t=>fmt(t.Sum)],["סטטוס",t=>esc(t.Status)],
+        ["פרויקט",t=>esc(t.ProjectName)],["הוראה",t=>esc(t.ObligationReference||"")]],"אין עסקאות")}
+      <h3>אמצעי תשלום</h3>${table(e.ChargeOptions||[],[["סוג",x=>x.Type===2?"בנק":"אשראי"],["אמצעי",x=>esc(x.Token||x.AccountNumber||"")],
+        ["תוקף/סניף",x=>esc(x.ExpiryDate||x.Branch||"")],["אישור בנק",x=>esc((x.BankAuth&&x.BankAuth.Status)||"")]],"אין אמצעי תשלום")}`;
+    CUR_CUST = c;
+    $("custRes").insertAdjacentHTML("afterbegin", '<button class="action small" onclick="editCustomer()">✏️ ערוך פרטי לקוח</button>');
+  } catch(e){ $("custRes").innerHTML = '<div class="bad">שגיאה: '+esc(e.message)+'</div>'; }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+const BA_FACTS = [["שם",r=>r.Entity&&r.Entity.Name],["סטטוס אישור",r=>r.Entity&&r.Entity.BankAuthStatusText],["ת.ז.",r=>r.Entity&&r.Entity.Tz]];
+function doBankAuth(){
+  if (!val("ba_bank")||!val("ba_branch")||!val("ba_account")) throw new Error("יש למלא בנק, סניף וחשבון");
+  return call("bankAuth", {bank:val("ba_bank"),branch:val("ba_branch"),account:val("ba_account"),institute:CFG.institute});
+}
+async function loadBankAuthList(btn){
+  const d = v => v.split("-").reverse().join("/");
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "טוען...";
+  try {
+    const r = await call("bankAuthList", {fromDate:d(val("bl_from")), toDate:d(val("bl_to")), institute:CFG.institute});
+    $("balRes").innerHTML = table(r.Entities||[],[["שם",x=>esc(x.Name)],["ת.ז.",x=>esc(x.Tz)],["בנק",x=>esc(x.BankValue)],["סניף",x=>esc(x.Branch)],
+      ["חשבון",x=>esc(x.Account)],["סטטוס",x=>esc(x.BankAuthStatusText)]],"לא נמצאו אישורים");
+  } catch(e){ $("balRes").innerHTML = '<div class="bad">שגיאה: '+esc(e.message)+'</div>'; }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+
+/* ---------- קישור תשלום ---------- */
+async function doLink(btn){
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "יוצר...";
+  const el = $("linkRes"); el.style.display = "block"; el.innerHTML = '<div class="muted">יוצר קישור...</div>';
+  try {
+    if (!(Number(val("l_amount")) > 0) || !val("l_page")) throw new Error("יש להזין מספר דף תשלום וסכום");
+    const r = await call("linkToken", {pageId:val("l_page"),amount:val("l_amount"),creditType:val("l_type"),firstName:val("l_first"),lastName:val("l_last"),
+      phone:val("l_phone"),email:val("l_email"),tz:val("l_tz"),customerRef:val("l_ref")});
+    if (!r || !r.Token) { show("linkRes", r); return; }
+    const url = "https:\x2F\x2Fultra.kesherhk.info\x2Fexternal\x2FpaymentPage\x2F" + encodeURIComponent(val("l_page")) + "?token=" + encodeURIComponent(r.Token);
+    el.innerHTML = `<div class="ok">✔ הקישור נוצר</div><div class="linkbox" id="lnk">${esc(url)}</div>
+      <button class="action small" onclick="navigator.clipboard.writeText($('lnk').textContent)">העתק</button>
+      <a class="action small" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="${esc(url)}">פתח</a>`;
+  } catch(e){ el.innerHTML = '<div class="bad">שגיאה: '+esc(e.message)+'</div>'; }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+
+/* ---------- מזומן וביט ---------- */
+function doCash(){
+  const mt = val("m_type");
+  if ((mt === "Check" || mt === "BankTransfer") && (!val("m_bank")||!val("m_branch")||!val("m_account")))
+    throw new Error("בצ'ק ובהעברה בנקאית חובה להזין בנק, סניף וחשבון");
+  if (mt === "Check" && !val("m_check")) throw new Error("בצ'ק חובה להזין מספר צ'ק");
+  if (!(Number(val("m_amount")) > 0) || !val("m_project")) throw new Error("יש להזין סכום ופרויקט");
+  return call("cash", {chargeType:val("m_type"),direction:val("m_dir"),amount:val("m_amount"),projectNumber:val("m_project"),firstName:val("m_first"),
+    lastName:val("m_last"),phone:val("m_phone"),bank:val("m_bank"),branch:val("m_branch"),account:val("m_account"),checkNumber:val("m_check"),comment:val("m_comment")});
+}
+const BIT_FACTS = [["קישור ביט","BitUrl"],["מספר עסקה","NumTransaction"]];
+function doBit(){
+  if (!val("bt_phone") || !(Number(val("bt_amount")) > 0) || !val("bt_project")) throw new Error("יש להזין טלפון, סכום ופרויקט");
+  return call("bit", {phone:val("bt_phone"),amount:val("bt_amount"),projectNumber:val("bt_project"),firstName:val("bt_first"),lastName:val("bt_last")});
+}
+
+/* ---------- פרויקטים ---------- */
+let PROJECTS = [];
+const PICK = {c_project:"c_page", l_project:"l_page"};
+const PROJECT_SELECTS = ["c_project","j_project","b_project","m_project","bt_project","l_project"];
+
+function projOpts(){
+  return PROJECTS.length ? PROJECTS.map(p => [p.number, p.name + " (" + p.number + ")"]) : [["","אין פרויקטים - הוסף בלשונית פרויקטים"]];
+}
+function PF(id, label){ return F(id, label, {options: projOpts(), on: `projPick('${id}')`}); }
+
+function projPick(id){
+  const t = PICK[id]; if (!t || !$(t)) return;
+  const p = PROJECTS.find(x => String(x.number) === val(id));
+  $(t).value = p ? (p.page || "") : "";
+}
+function refreshProjectSelects(){
+  PROJECT_SELECTS.forEach(id => {
+    const el = $(id); if (!el) return;
+    const cur = el.value;
+    el.innerHTML = projOpts().map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("");
+    if (cur) el.value = cur;
+    projPick(id);
+  });
+}
+function renderProjects(){
+  $("projList").innerHTML = table(PROJECTS, [
+    ["שם הפרויקט", p => esc(p.name)],
+    ["מספר פרויקט", p => esc(p.number)],
+    ["דף תשלום", p => esc(p.page)],
+    ["", (p,i) => `<button class="action small danger" onclick="delProject(${i})">מחק</button>`]
+  ], "אין פרויקטים");
+}
+async function addProject(btn){
+  const msg = $("projMsg"); btn.disabled = true;
+  try {
+    PROJECTS = await call("addProject", {name:val("pj_name"), number:val("pj_number"), page:val("pj_page")});
+    ["pj_name","pj_number","pj_page"].forEach(id => $(id).value = "");
+    renderProjects(); refreshProjectSelects();
+    msg.innerHTML = '<div class="ok">הפרויקט נוסף</div>';
+  } catch(e){ msg.innerHTML = '<div class="bad">שגיאה: ' + esc(e.message) + '</div>'; }
+  finally { btn.disabled = false; }
+}
+async function delProject(i){
+  const num = PROJECTS[i].number;
+  if (!confirm("למחוק את פרויקט " + num + " מהרשימה? (לא משפיע על עסקאות קיימות)")) return;
+  try {
+    PROJECTS = await call("deleteProject", {number:num});
+    renderProjects(); refreshProjectSelects();
+  } catch(e){ $("projMsg").innerHTML = '<div class="bad">שגיאה: ' + esc(e.message) + '</div>'; }
+}
+
+/* ---------- סימון שדות חובה ---------- */
+const REQ = [
+  // חיוב / הוראת קבע באשראי (מוצגת רק קבוצת אמצעי החיוב הרלוונטית)
+  "c_project","c_amount","c_pay","c_token","c_card","c_exp",
+  // הוראת קבע בנקאית
+  "b_bank","b_branch","b_account","b_amount","b_project","sig",
+  // תפיסת מסגרת, מימוש ושחרור
+  "j_amount","j_project","j_token","j_card","j_exp","j_tran","j_final",
+  // דוחות ובדיקות
+  "o_from","o_to","cu_ref","ba_bank","ba_branch","ba_account","bl_from","bl_to",
+  // קישור תשלום, מזומן, ביט, פרויקטים
+  "l_page","l_amount","m_amount","m_project","bt_phone","bt_amount","bt_project","pj_name","pj_number",
+  // ניהול הוראה
+  "mn_amount","mc_type","mc_acc","mc_exp",
+  // כלים (אם הוספת את הלשונית)
+  "k_card","e_code","fb_amount","fb_bank","fb_branch","fb_account","fb_tz","fb_reason",
+  "sm_phone","sm_code","co_name","co_mail","co_num","co_occ","co_type","co_acc","co_exp","ce_ref"
+];
+function markRequired(){
+  REQ.forEach(id => { const el = $(id); const f = el && el.closest(".field"); if (f) f.classList.add("req"); });
+}
+
+/* ---------- בדיקת כרטיס אוטומטית + הסתרת המספר ---------- */
+const cardTimers = {};
+const luhn = n => { let s=0, alt=false; for (let i=n.length-1;i>=0;i--){ let d=+n[i]; if(alt){ d*=2; if(d>9) d-=9; } s+=d; alt=!alt; } return s%10===0; };
+const maskCard = real => "•".repeat(Math.max(0, real.length - 4)) + real.slice(-4);
+
+function cardStatus(id){
+  let s = $("cs_"+id);
+  if (!s){ s = document.createElement("div"); s.id = "cs_"+id; s.className = "cardstat"; $(id).insertAdjacentElement("afterend", s); }
+  return s;
+}
+function clearCardField(id){
+  const el = $(id); if (!el) return;
+  el.value = ""; delete el.dataset.real;
+  const s = $("cs_"+id); if (s) s.innerHTML = "";
+}
+
+const CARD_CO = {0:"לא מזוהה",1:"ישראכרט",2:"ויזה כאל",3:"דיינרס",4:"אמריקן אקספרס",5:"JCB",6:"לאומי קארד"};
+function cardResultHtml(r){
+  const s = String(typeof r === "string" ? r : (r && (r.String || r.Data)) || "").replace(/["\s]/g,"");
+  const m = /^(\d)(\d)(\d{13,19})$/.exec(s);
+  if (!m){
+    const rr = (r && r.RequestResult) || r || {};
+    return `<span class="bad">✘ ${esc(rr.Description || rr.Message || "כרטיס לא תקין")}</span>`;
+  }
+  const co = c => CARD_CO[c] || ("קוד " + c);
+  return `<span class="ok">✔ כרטיס תקין</span> <span class="muted">סולק: ${esc(co(m[1]))} | מנפיק: ${esc(co(m[2]))}</span>`;
+}
+
+const CARD_IDS = ["c_card","j_card"];
+function initCardFields(){
+  CARD_IDS.forEach(id => {
+    const el = $(id); if (!el) return;
+    el.setAttribute("inputmode","numeric");
+    el.addEventListener("focus", () => { if (el.dataset.real) clearCardField(id); });
+    el.addEventListener("input", () => {
+      if (el.dataset.real) return;
+      const digits = el.value.replace(/\D/g,"").slice(0,19);
+      el.value = digits;
+      clearTimeout(cardTimers[id]);
+      const st = cardStatus(id);
+      st.innerHTML = "";
+      if (digits.length < 8) return;
+      cardTimers[id] = setTimeout(async () => {
+        if (el.value.replace(/\D/g,"") !== digits) return;
+        el.dataset.real = digits; el.value = maskCard(digits);
+        if (digits.length < 13 || !luhn(digits)){ st.innerHTML = '<span class="bad">מספר כרטיס לא תקין</span>'; return; }
+        st.innerHTML = '<span class="muted">בודק כרטיס...</span>';
+        try { st.innerHTML = cardResultHtml(await call("checkCard", {cardNumber: digits})); }
+        catch(e){ st.innerHTML = '<span class="bad">שגיאת בדיקה: ' + esc(e.message) + '</span>'; }
+      }, 2000);
+    });
+  });
+}
+
+/* ---------- אתחול ---------- */
+document.addEventListener("input", e => {
+  if (e.target.id === "o_search") renderObl();
+  if (e.target.id === "t_search") renderTrans();
+});
+document.addEventListener("change", e => { if (e.target.id === "o_filter") renderObl(); });
+document.addEventListener("input", e => { if (e.target.id === "c_amount" || e.target.id === "c_pay") updateCharge(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("oblManage") && $("oblManage").innerHTML) closeObl(); });
+document.addEventListener("change", e => {
+  if (["t_from","t_to","t_type","t_status"].includes(e.target.id)) loadTransactions();
+  if (["o_from","o_to","o_ref"].includes(e.target.id)) loadObligations();
+});
+
+initForms();
+initCardFields();
+renderProjects();
+call("config").then(c => {
+  CFG = c || {};
+  PROJECTS = CFG.projects || [];
+  refreshProjectSelects();
+  renderProjects();
+  loadSummary();
+}).catch(e => {
+  $("sumRes").innerHTML = '<div class="bad">שגיאה בטעינה: ' + esc(e.message) + '</div>';
+});
+</script>
+</body>
+</html>
