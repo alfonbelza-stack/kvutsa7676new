@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>טופס רישום</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #151515;
+      color: #eee;
+      font-family: Arial, sans-serif;
+    }
+
+    .registration-card {
+      max-width: 620px;
+      margin: 30px auto;
+      padding: 25px;
+      background: #222;
+      border: 2px solid #D4AF37;
+      border-radius: 15px;
+      box-shadow: 0 5px 25px rgba(0,0,0,.35);
+    }
+
+    h1 {
+      text-align: center;
+      color: #D4AF37;
+    }
+
+    .intro {
+      text-align: center;
+      line-height: 1.7;
+      color: #ddd;
+      white-space: pre-line;
+    }
+
+    .question {
+      margin: 18px 0;
+    }
+
+    .question label {
+      display: block;
+      margin-bottom: 8px;
+      color: #D4AF37;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #777;
+      border-radius: 7px;
+      background: #fff;
+      color: #222;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #D4AF37;
+      color: #171717;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    #message {
+      margin-top: 20px;
+      text-align: center;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+
+    .payment-button {
+      background: transparent;
+      color: #D4AF37;
+      border: 2px solid #D4AF37;
+    }
+
+    #payment-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,.65);
+    }
+
+    #payment-panel {
+      width: min(520px, 94vw);
+      height: min(80vh, 720px);
+      display: flex;
+      flex-direction: column;
+      background: #222;
+      border: 2px solid #D4AF37;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    #payment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      color: #D4AF37;
+      font-weight: bold;
+    }
+
+    #payment-close {
+      width: auto;
+      margin: 0;
+      padding: 4px 14px;
+      font-size: 20px;
+    }
+
+    #payment-frame {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    #payment-fallback {
+      padding: 8px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    #payment-fallback a {
+      color: #D4AF37;
+    }
+    #form-icon {
+      display: none;
+      max-width: 160px;
+      max-height: 160px;
+      margin: 0 auto 15px;
+    }
+
+
+    //רקע שונה ליום עיון בהסרה חוזר לאפור שחור
+    :root {
+      --turquoise: #0d6470;       /* הטורקיז של הסמל */
+      --turquoise-dark: #06333a;  /* רקע הדף */
+      --gold: #f0bc3a;
+      --cream: #fbeabd;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0f5560, var(--turquoise-dark) 70%) fixed;
+      background-color: var(--turquoise-dark);
+    }
+
+    .registration-card,
+    #payment-panel {
+      background: var(--turquoise);
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 0 5px var(--turquoise-dark),
+                  0 0 0 7px var(--gold),
+                  0 12px 30px rgba(0,0,0,.45);
+    }
+
+    #form-icon { max-width: 240px; max-height: 240px; }
+
+    h1, .question label, #payment-header, #payment-fallback a {
+      color: var(--gold);
+    }
+
+    .intro, #payment-fallback { color: var(--cream); }
+
+    input, select {
+      background: #fffaf0;
+      border: 2px solid var(--gold);
+    }
+
+    input:focus, select:focus { outline: 3px solid var(--cream); }
+
+    button {
+      background: linear-gradient(180deg, #ffe08a, var(--gold) 55%, #c98f16);
+      color: var(--turquoise-dark);
+    }
+
+    .payment-button,
+    #payment-close {
+      background: transparent;
+      color: var(--cream);
+      border: 2px solid var(--gold);
+    }
+
+    /* רקע כהה להודעות, כדי שהירוק והאדום יהיו קריאים */
+    #message:not(:empty) {
+      background: var(--turquoise-dark);
+      padding: 12px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="registration-card">
+
+    <img id="form-icon" alt="">
+
+    <h1 id="form-title">טופס רישום</h1>
+
+    <div id="form-intro" class="intro"></div>
+
+    <form id="registration-form" style="display:none;">
+      <div id="questions"></div>
+
+      <div id="payment-buttons"></div>
+      <button id="submit-button" type="submit">
+        שליחת הרישום
+      </button>
+    </form>
+
+    <div id="message"></div>
+
+  </div>
+
+
+  <div id="payment-overlay">
+    <div id="payment-panel">
+      <div id="payment-header">
+        <span>תשלום באשראי</span>
+        <button id="payment-close" type="button" onclick="closePayment()">✕</button>
+      </div>
+      <div id="payment-frame-holder" style="flex:1;display:flex;"></div>
+      <div id="payment-fallback">
+        הדף לא נטען? <a id="payment-link" target="_blank" rel="noopener">פתח בלשונית חדשה</a>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+
+    function showMessage(text, color) {
+      var message = document.getElementById("message");
+
+      message.style.color = color || "#D4AF37";
+      message.textContent = text;
+    }
+
+
+    function renderQuestionnaire(config) {
+      document.getElementById("form-title").textContent =
+        config.title || "טופס רישום";
+
+      document.getElementById("form-intro").textContent =
+        config.intro || "";
+
+      var html = "";
+
+      var icon = document.getElementById("form-icon");
+
+      if (config.iconUrl) {
+        icon.onerror = function() { icon.style.display = "none"; };
+        icon.src = config.iconUrl;
+        icon.style.display = "block";
+      } else {
+        icon.style.display = "none";
+      }
+
+      config.questions.forEach(function(q) {
+        html += `
+          <div class="question">
+
+            <label for="${escapeHtml(q.id)}">
+              ${escapeHtml(q.label)}
+              ${q.required ? " *" : ""}
+            </label>
+        `;
+
+        if (q.type === "select") {
+          html += `
+            <select id="${escapeHtml(q.id)}"
+                    data-qid="${escapeHtml(q.id)}"
+                    ${q.required ? "required" : ""}>
+              <option value="">בחר אפשרות</option>
+              ${(q.options || []).map(function(option) {
+                var optionValue = typeof option === "string" ? option : option.value;
+                var optionLabel = typeof option === "string" ? option : option.label;
+
+                return `
+                  <option value="${escapeHtml(optionValue)}">
+                    ${escapeHtml(optionLabel)}
+                  </option>
+                `;
+              }).join("")}
+            </select>
+          `;
+        } else {
+          var inputType =
+            q.type === "email"
+              ? "email"
+              : q.type === "number"
+                ? "tel"
+                : "text";
+
+          html += `
+            <input
+              id="${escapeHtml(q.id)}"
+              data-qid="${escapeHtml(q.id)}"
+              type="${inputType}"
+              ${q.type === "number" ? 'inputmode="tel"' : ""}
+              ${q.required ? "required" : ""}
+              autocomplete="off">
+          `;
+        }
+
+        html += "</div>";
+      });
+
+      document.getElementById("questions").innerHTML = html;
+
+      if (config.paymentEnabled && (config.paymentButtons || []).length) {
+        var payBox = document.getElementById("payment-buttons");
+        payBox.innerHTML = "";
+
+        config.paymentButtons.forEach(function(b, index) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "payment-button";
+          btn.textContent = b.text;
+
+          btn.addEventListener("click", function() {
+            var phoneQuestion = (config.questions || []).find(function(q) {
+              return q.role === "phone";
+            });
+
+            var phoneField = phoneQuestion
+              ? document.getElementById(phoneQuestion.id)
+              : null;
+
+            var originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "בודק סכום...";
+            showMessage("");
+
+            google.script.run
+              .withSuccessHandler(function(result) {
+                btn.disabled = false;
+                btn.textContent = originalText;
+
+                openPayment(
+                  result.url,
+                  result.total
+                    ? "תשלום באשראי - " + result.total + " ₪"
+                    : "תשלום באשראי"
+                );
+              })
+              .withFailureHandler(function(error) {
+                btn.disabled = false;
+                btn.textContent = originalText;
+
+                showMessage(
+                  error.message || "לא ניתן לקבוע את סכום התשלום.",
+                  "#ff7777"
+                );
+
+                if (phoneField) phoneField.focus();
+              })
+              .questionnaireGetPaymentUrl({
+                index: index,
+                phone: phoneField ? phoneField.value.trim() : ""
+              });
+          });
+
+          payBox.appendChild(btn);
+        });
+      }
+
+      document.getElementById("registration-form").style.display =
+        "block";
+    }
+
+
+    document.getElementById("registration-form")
+      .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        var button = document.getElementById("submit-button");
+
+        var answers = {};
+
+        document.querySelectorAll("[data-qid]").forEach(function(field) {
+          answers[field.getAttribute("data-qid")] =
+            field.value.trim();
+        });
+
+        button.disabled = true;
+        button.textContent = "שולח רישום...";
+
+        showMessage("הרישום נשלח, נא להמתין...");
+
+        google.script.run
+          .withSuccessHandler(function(result) {
+            button.disabled = false;
+            button.textContent = "שליחת הרישום";
+
+            showMessage(
+              result.message || "הרישום נקלט בהצלחה.",
+              "#4CAF50"
+            );
+
+            document.getElementById("registration-form").reset();
+          })
+          .withFailureHandler(function(error) {
+            button.disabled = false;
+            button.textContent = "שליחת הרישום";
+
+            showMessage(
+              error.message || "אירעה שגיאה בשליחת הרישום.",
+              "#ff7777"
+            );
+          })
+          .questionnaireSubmit({
+            answers: answers
+          });
+      });
+
+
+    var currentPaymentUrl = "";
+
+    function openPayment(url, title) {
+      var frame = document.getElementById("payment-frame");
+
+      if (!frame) {
+        frame = document.createElement("iframe");
+        frame.id = "payment-frame";
+        frame.setAttribute("allow", "payment");
+        document.getElementById("payment-frame-holder").appendChild(frame);
+      }
+
+      if (currentPaymentUrl !== url) {
+        frame.src = url;
+        currentPaymentUrl = url;
+      }
+
+      document.querySelector("#payment-header span").textContent =
+        title || "תשלום באשראי";
+
+      document.getElementById("payment-link").href = url;
+      document.getElementById("payment-overlay").style.display = "flex";
+    }
+
+    function closePayment() {
+      document.getElementById("payment-overlay").style.display = "none";
+    }
+
+    document.getElementById("payment-overlay")
+      .addEventListener("click", function(event) {
+        if (event.target === this) closePayment();
+      });
+
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape") closePayment();
+    });
+
+
+    google.script.run
+      .withSuccessHandler(function(config) {
+        if (!config || !config.active) {
+          showMessage(
+            "הרישום סגור כרגע.",
+            "#ff7777"
+          );
+          return;
+        }
+
+        renderQuestionnaire(config);
+      })
+      .withFailureHandler(function(error) {
+        showMessage(
+          error.message || "לא ניתן לטעון את השאלון.",
+          "#ff7777"
+        );
+      })
+      .questionnaireGetPublicConfig();
+
+  </script>
+
+</body>
+</html>
