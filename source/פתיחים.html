@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>העלאת קבצי שמע</title>
+    <style>
+*{box-sizing:border-box}
+:root{font-family:Arial,sans-serif;color:#172033;background:#eef1f6}
+body{margin:0;min-height:100vh;padding:32px 16px;display:grid;place-items:center}
+.card{width:min(100%,620px);padding:clamp(22px,5vw,42px);background:#fff;border:1px solid #e1e6ef;border-radius:18px;box-shadow:0 16px 48px rgba(20,35,65,.10)}
+.logo{display:none}
+.eyebrow{margin:0 0 10px;text-align:center;color:#64748b;font-size:13px;font-weight:700;letter-spacing:.5px}
+h1{margin:0 0 10px;text-align:center;color:#182b4d;font-size:clamp(25px,5vw,34px);line-height:1.25}
+.subtitle{margin:0 auto 30px;max-width:440px;text-align:center;color:#68758a;line-height:1.6;font-size:15px}
+.field{margin:0 0 22px}
+label{display:block;margin:0 0 9px;color:#25344d;font-weight:700;font-size:15px}
+select,input[type=text]{width:100%;min-height:48px;padding:12px 14px;border:1px solid #cbd4e1;border-radius:10px;background:#fbfcfe;color:#172033;font:inherit;outline:none}
+select:focus,input[type=text]:focus{border-color:#496b9e;box-shadow:0 0 0 3px rgba(73,107,158,.12)}
+.file-picker{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:14px 18px;border:0;border-radius:11px;background:#243f68;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer;transition:background .15s,transform .15s}
+.file-picker:hover{background:#1a3154}
+.file-picker:active{transform:translateY(1px)}
+.file-picker svg{width:21px;height:21px;flex:none}
+#files{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.file-name{margin-top:12px}
+.file-name input{background:#f6f8fb;color:#475569;margin-bottom:9px}.file-name .file-row{margin-top:12px}.file-name .file-row label{font-size:13px;color:#64748b}
+.hint{margin:8px 0 0;color:#78859a;font-size:13px;line-height:1.5}
+.submit-button{width:100%;min-height:52px;margin-top:8px;padding:13px 18px;border:0;border-radius:11px;background:#b58a45;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:background .15s}
+.submit-button:hover{background:#9e7435}
+.submit-button:disabled{opacity:.6;cursor:wait}
+.all-intros-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:0 0 24px;padding:10px 16px;border:1px solid #d7dfeb;border-radius:10px;background:#f5f7fb;color:#243f68;text-decoration:none;font-weight:700;font-size:15px;transition:background .15s,border-color .15s}
+.all-intros-button:hover{background:#eaf0f8;border-color:#b9c8dc}
+.file-entry{margin-top:14px;padding:14px;border:1px solid #e1e6ef;border-radius:12px;background:#fbfcfe}
+.file-entry label{font-size:13px;color:#64748b}
+.file-entry input{margin-bottom:10px}
+.file-entry input:last-child{margin-bottom:0}
+.status{display:none;margin-top:20px;padding:14px 16px;border-radius:10px;line-height:1.6;font-size:14px;white-space:pre-line}
+.status.success,.status.error{display:block}
+.status.success{background:#edf8f1;color:#21613a;border:1px solid #ccebd6}
+.status.error{background:#fff0f0;color:#9b2929;border:1px solid #f3cccc}
+@media(max-width:480px){body{padding:14px}.card{border-radius:14px}}
+</style>
+  </head>
+  <body>
+    <main class="card">
+      <a class="all-intros-button" href="https://docs.google.com/document/d/1mZhr977U5k3KdZfonTpFvuKdaVqKso-vLo70ID79Rgs/edit?usp=sharing" target="_blank" rel="noopener noreferrer">לכל הפתיחים</a>
+      <img class="logo" src="data:image/png;base64," alt=>
+      <p class="eyebrow">מערכת ניהול קבצי שמע</p>
+      <h1>העלאת פתיחים לקו הקבוצה</h1>
+      <p class="subtitle">בחרו שלוחת יעד, הוסיפו קובצי שמע ושלחו אותם ישירות למערכת</p>
+ 
+      <form id="uploadForm">
+ 
+        <div class="field">
+          <label for="path">שלוחת יעד</label>
+          <select id="path" name="path" required="">
+            <option value="ivr2:9/9/1">9/9/1 — הודעות חדשות</option>
+            <option value="ivr2:9/9/2">9/9/2 — הודעות ישנות</option>
+            <option value="ivr2:9/9/3">9/9/3 — הודעות ישנות יותר</option>
+            <option value="ivr2:9/9/9">9/9/9 — הודעות ממוחשבות</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="files">קובצי הפתיחים</label>
+          <label class="file-picker" for="files">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M20 16.5v2A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5v-2"></path>
+            </svg>
+            העלאת הפתיחים
+          </label>
+          <input id="files" name="files" type="file" accept="audio/wav,audio/x-wav,audio/mpeg,.wav,.mp3" multiple="" required="">
+          <div class="file-name" id="fileNameFields"></div>
+          <p class="hint">אפשר לבחור כמה קבצים. לכל קובץ יופיע שדה שם נפרד; השארת השדה ריק תפעיל מספור אוטומטי.</p>
+        </div>
+        <button type="submit" id="submitButton" class="submit-button">שליחת הפתיחים לימות</button>
+      </form>
+ 
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </main>
+    <script>const API_URL = 'https://www.call2all.co.il/ym/api/UploadFile';
+const API_TOKEN = 'WU1BUElL.apik_MQeF4tAfOYPygWwjbCMNWA.tAbzsfsKQ-kZ8VZVkSRrD8FypfunFwojDA2ueClI7dU';
+const form = document.getElementById('uploadForm');
+const filesInput = document.getElementById('files');
+const statusBox = document.getElementById('status');
+const submitButton = document.getElementById('submitButton');
+const fileNameFields = document.getElementById('fileNameFields');
+
+function showStatus(message, type) {
+  statusBox.textContent = message;
+  statusBox.className = `status ${type}`;
+}
+
+filesInput.addEventListener('change', () => {
+  fileNameFields.innerHTML = '';
+  const files = [...filesInput.files];
+
+  files.forEach((file, index) => {
+    const entry = document.createElement('div');
+    entry.className = 'file-entry';
+
+    const uploadLabel = document.createElement('label');
+    uploadLabel.htmlFor = `uploadName_${index}`;
+    uploadLabel.textContent = 'שם הקובץ להעלאה';
+
+    const uploadInput = document.createElement('input');
+    uploadInput.type = 'text';
+    uploadInput.id = `uploadName_${index}`;
+    uploadInput.value = file.name;
+    uploadInput.readOnly = true;
+
+    const saveLabel = document.createElement('label');
+    saveLabel.htmlFor = `saveName_${index}`;
+    saveLabel.textContent = 'שם הקובץ לשמירה';
+
+    const saveInput = document.createElement('input');
+    saveInput.type = 'text';
+    saveInput.id = `saveName_${index}`;
+    saveInput.className = 'save-file-name';
+    saveInput.autocomplete = 'off';
+
+    entry.append(uploadLabel, uploadInput, saveLabel, saveInput);
+    fileNameFields.appendChild(entry);
+  });
+});
+
+async function readApiResponse(response, action) {
+  const raw = await response.text();
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    throw new Error(`${action}: תשובת שרת לא תקינה (${response.status}): ${raw.slice(0, 300)}`);
+  }
+
+  if (!response.ok) {
+    throw new Error(`${action}: שגיאת שרת (${response.status}) — ${data.message || data.responseStatus || raw}`);
+  }
+
+  if (data.responseStatus && data.responseStatus !== 'OK') {
+    throw new Error(`${action}: ${data.message || data.responseStatus}`);
+  }
+
+  // UploadFile success response documents the saved path and byte size.
+  if (!data.path || !(Number(data.size) > 0)) {
+    throw new Error(`${action}: השרת לא אישר שמירה. תשובת השרת: ${raw}`);
+  }
+
+  return data;
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const selectedPath = document.getElementById('path').value;
+  const targetDirectory = selectedPath.replace(/^ivr2:\/*/, '').replace(/^\/+|\/+$/g, '');
+  const files = [...filesInput.files];
+  const saveNameInputs = [...document.querySelectorAll('.save-file-name')];
+
+  if (!files.length) {
+    showStatus('יש לבחור לפחות קובץ אחד.', 'error');
+    return;
+  }
+
+  const invalidFile = files.find(file => !/\.(wav|mp3)$/i.test(file.name));
+  if (invalidFile) {
+    showStatus(`הקובץ "${invalidFile.name}" אינו קובץ WAV או MP3.`, 'error');
+    return;
+  }
+
+  submitButton.disabled = true;
+  const uploaded = [];
+
+  try {
+    for (let index = 0; index < files.length; index++) {
+      const file = files[index];
+      const typedName = (saveNameInputs[index]?.value || '').trim();
+      const extension = file.name.split('.').pop().toLowerCase();
+      const body = new FormData();
+
+      body.append('token', API_TOKEN);
+      body.append('file', file, file.name);
+      body.append('convertAudio', '1');
+
+      if (typedName) {
+        // A user-provided filename: path includes the requested filename.
+        const safeName = typedName.replace(/[\\/:*?"<>|]/g, '_').replace(/\.(mp3|wav)$/i, '');
+        body.append('path', `ivr2:${targetDirectory}/${safeName}.${extension}`);
+        body.append('autoNumbering', '0');
+      } else {
+        // Automatic numbering: path must be the directory only, not a filename.
+        body.append('path', `ivr2:${targetDirectory}`);
+        body.append('autoNumbering', '1');
+      }
+
+      const response = await fetch(API_URL, { method: 'POST', body });
+      const result = await readApiResponse(response, `העלאת ${file.name}`);
+      uploaded.push(`${file.name} ← ${result.path} (${Number(result.size).toLocaleString('he-IL')} בתים)`);
+    }
+
+    showStatus(`השרת אישר שמירה של ${uploaded.length} קבצים:\n${uploaded.join('\n')}`, 'success');
+    form.reset();
+    document.getElementById('path').value = 'ivr2:9/9/1';
+    fileNameFields.innerHTML = '';
+  } catch (error) {
+    const message = error instanceof TypeError
+      ? 'לא ניתן להתחבר לשרת. ייתכן שמדובר בבעיית CORS או בחיבור אינטרנט.'
+      : error.message;
+    showStatus(`ההעלאה נכשלה:\n${message}${uploaded.length ? '\n\nקבצים שהשרת כבר אישר:\n' + uploaded.join('\n') : ''}`, 'error');
+  } finally {
+    submitButton.disabled = false;
+  }
+});</script>
+  
+</body></html>
