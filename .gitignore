@@ -1,0 +1,5 @@
+.env
+node_modules
+gas
+public/index.html
+public/*-app.html
