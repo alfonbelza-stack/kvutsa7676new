@@ -1,6 +1,63 @@
-{"buildCommand":"node build.js","outputDirectory":"public","cleanUrls":true,
-"functions":{"api/index.js":{"includeFiles":"gas/**","maxDuration":60}},
-"rewrites":[{"source":"/api/:route","destination":"/api/index?route=:route"},
-{"source":"/kesher","destination":"/kesher-app"},{"source":"/Openers","destination":"/openers-app"},
-{"source":"/questionnaire","destination":"/questionnaire-app"}],
-"crons":[{"path":"/api/cron","schedule":"0 4 * * *"}]}
+{
+ "buildCommand": "node build.js",
+ "outputDirectory": "public",
+ "cleanUrls": true,
+ "functions": {
+  "api/index.js": {
+   "includeFiles": "gas/**",
+   "maxDuration": 60
+  }
+ },
+ "rewrites": [
+  {
+   "source": "/api/:route",
+   "destination": "/api/index?route=:route"
+  },
+  {
+   "source": "/kesher",
+   "destination": "/kesher-app"
+  },
+  {
+   "source": "/Openers",
+   "destination": "/openers-app"
+  },
+  {
+   "source": "/questionnaire",
+   "destination": "/questionnaire-app"
+  },
+  {
+   "source": "/app",
+   "destination": "/"
+  },
+  {
+   "source": "/app/api/:route",
+   "destination": "/api/index?route=:route"
+  },
+  {
+   "source": "/app/kesher",
+   "destination": "/kesher-app"
+  },
+  {
+   "source": "/app/Openers",
+   "destination": "/openers-app"
+  },
+  {
+   "source": "/app/questionnaire",
+   "destination": "/questionnaire-app"
+  },
+  {
+   "source": "/app/login",
+   "destination": "/login"
+  },
+  {
+   "source": "/app/gas.js",
+   "destination": "/gas.js"
+  }
+ ],
+ "crons": [
+  {
+   "path": "/api/cron",
+   "schedule": "0 4 * * *"
+  }
+ ]
+}
