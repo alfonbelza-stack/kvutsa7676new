@@ -1,3 +1,4 @@
+process.env.TZ='Asia/Jerusalem';
 const crypto=require('crypto'),load=require('../lib/gas');
 const PUBLIC=['questionnaireGetPublicConfig','questionnaireSubmit','questionnaireGetPaymentUrl'];
 // פעולות שבמקור לא נבדקה בהן הרשאה
@@ -10,6 +11,9 @@ function user(req){const [d,s]=((req.headers.cookie||'').match(/session=([^;]+)/
 function member(gas,email){const sh=gas.SpreadsheetApp.openById().getSheetByName('גישה');
   const row=sh.getDataRange().getDisplayValues().find(r=>String(r[1]).trim().toLowerCase()===email);
   return row?String(row[2]||'').split(',').map(Number):null}
+// חסימת בקשות שמגיעות מאתר או מקישור חיצוני
+function sameSite(req){const h=req.headers,s=h['sec-fetch-site'];if(s)return s==='same-origin';
+  try{return [h['x-forwarded-host'],h.host,'kvutsa7676.vercel.app'].includes(new URL(h.referer).host)}catch(e){return false}}
 async function body(req){if(req.body!==undefined)return typeof req.body==='string'?req.body:Buffer.isBuffer(req.body)?req.body.toString():JSON.stringify(req.body);
   let s='';for await(const c of req)s+=c;return s}
 module.exports=async(req,res)=>{
@@ -39,6 +43,7 @@ module.exports=async(req,res)=>{
       const gas=load(''),parameter={...q};delete parameter.route;
       return out(req.method==='POST'?gas.doPost({parameter,postData:{contents:await body(req)}}):gas.kesherHookGet_({parameter}));
     }
+    if(['run','gas','login'].includes(route)&&!sameSite(req))return send(403,{error:'הבקשה נחסמה: יש לבצע את הפעולה מתוך האתר'});
     const email=user(req),input=route==='run'?JSON.parse(await body(req)):null;
     if(route==='run'&&PUBLIC.includes(input.fn))return send(200,{result:load(email)[input.fn](...input.args)??null});
     if(!email)return send(401,{error:'יש להתחבר'});
