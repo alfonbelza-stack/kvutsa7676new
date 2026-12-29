@@ -5,9 +5,9 @@ main{width:min(380px,90%);padding:36px 20px;border:2px solid #d4af37;border-radi
 <body><main><h1>אחים ורעים</h1><p>כניסה לחברי הקבוצה</p><div id="btn"></div><p id="msg" role="status"></p></main>
 <script src="https://accounts.google.com/gsi/client"></script>
 <script>
-const msg=document.getElementById('msg');
-async function done(r){const x=await fetch('/api/login',{method:'POST',body:JSON.stringify({credential:r.credential})});
-if(x.ok){const n=new URLSearchParams(location.search).get('next')||'/';location.href=/^\/(?!\/)[\w-]*$/.test(n)?n:'/'}else msg.textContent=(await x.json()).error}
-fetch('/api/config').then(r=>r.json()).then(c=>{google.accounts.id.initialize({client_id:c.clientId,callback:done});
+const msg=document.getElementById('msg'),B=location.pathname.replace(/\/login\/?$/,'');
+async function done(r){const x=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({credential:r.credential})});
+if(x.ok){const n=new URLSearchParams(location.search).get('next')||B+'/';location.href=/^\/(?!\/)[\w\/-]*$/.test(n)&&!n.includes('//')?n:B+'/'}else msg.textContent=(await x.json()).error}
+fetch(B+'/api/config').then(r=>r.json()).then(c=>{google.accounts.id.initialize({client_id:c.clientId,callback:done});
 google.accounts.id.renderButton(document.getElementById('btn'),{theme:'filled_black',size:'large',text:'signin_with',locale:'he'})}).catch(()=>msg.textContent='כפתור Google לא נטען');
 </script></body></html>
