@@ -26,31 +26,31 @@
    "destination": "/questionnaire-app"
   },
   {
-   "source": "/app",
+   "source": "/new",
    "destination": "/"
   },
   {
-   "source": "/app/api/:route",
+   "source": "/new/api/:route",
    "destination": "/api/index?route=:route"
   },
   {
-   "source": "/app/kesher",
+   "source": "/new/kesher",
    "destination": "/kesher-app"
   },
   {
-   "source": "/app/Openers",
+   "source": "/new/Openers",
    "destination": "/openers-app"
   },
   {
-   "source": "/app/questionnaire",
+   "source": "/new/questionnaire",
    "destination": "/questionnaire-app"
   },
   {
-   "source": "/app/login",
+   "source": "/new/login",
    "destination": "/login"
   },
   {
-   "source": "/app/gas.js",
+   "source": "/new/gas.js",
    "destination": "/gas.js"
   }
  ],
