@@ -1,8 +1,16 @@
-/* להוסיף לפרויקט שער ההעלאה. בתוך doPost, אחרי JSON.parse (נניח למשתנה data):
-     data = prepareTicket_(data);      // לפני בדיקת הסוד
-     ...בדיקת הסוד הקיימת...
-     var extra = mailExtra_(data); if (extra) return extra;
+/* הוראות:
+   1. בפרויקט שער ההעלאה: קובץ חדש בשם additions, והדבק את כל הקובץ הזה.
+   2. בתוך doPost הקיים, מיד אחרי השורה של JSON.parse ולפני בדיקת הסוד, הוסף
+      (החלף data בשם המשתנה שמופיע אצלך):
+          data = prepareTicket_(data);
+   3. מיד אחרי בדיקת הסוד הוסף:
+          var extra = mailExtra_(data); if (extra) return extra;
+   4. ודא ששם מאפיין הסוד ב-GW_SECRET_PROP זהה לשם שבשער.
+   5. הרץ פעם אחת את testAuthorize מהעורך ואשר הרשאות.
+   6. פרוס > ניהול פריסות > עריכה > גרסה חדשה (הכתובת לא משתנה).
 */
+function testAuthorize() { GmailApp.getDrafts(); }
+
 var GW_SECRET_PROP = 'UPLOAD_GATEWAY_SECRET'; // שם מאפיין הסוד בשער
 
 function prepareTicket_(req) {
